@@ -2,44 +2,49 @@ import requests
 import logging
 from config import TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 
+
 class Notifier:
     def __init__(self, bot_token=None, chat_id=None):
         self.bot_token = bot_token or TELEGRAM_BOT_TOKEN
         self.chat_id = chat_id or TELEGRAM_CHAT_ID
         self.base_url = f"https://api.telegram.org/bot{self.bot_token}/sendMessage"
-        logging.basicConfig(level=logging.INFO)
+        self.logger = logging.getLogger(__name__)
 
     def send_message(self, message):
+        """Send a plain text message to the Telegram chat."""
         try:
             payload = {
                 'chat_id': self.chat_id,
-                'text': message,
-                'parse_mode': 'Markdown'
+                'text': message
+                # No parse_mode — plain text avoids silent failures from
+                # special characters in trade data like prices, tickers etc.
             }
-            response = requests.post(self.base_url, json=payload)
+            response = requests.post(self.base_url, json=payload, timeout=10)
             response.raise_for_status()
-            logging.info("Message sent successfully: %s", message)
+            self.logger.info("Telegram message sent successfully.")
         except requests.exceptions.HTTPError as http_err:
-            logging.error("HTTP error occurred: %s", http_err)
+            self.logger.error(f"Telegram HTTP error: {http_err} — Response: {response.text}")
+        except requests.exceptions.Timeout:
+            self.logger.error("Telegram request timed out.")
         except Exception as err:
-            logging.error("An error occurred: %s", err)
+            self.logger.error(f"Telegram error: {err}")
 
     def send_trade_notification(self, message):
-        """Send trade notification"""
-        self.send_message(f"🔔 Trade: {message}")
+        """Send a trade execution notification."""
+        self.send_message(f"Trade Notification:\n{message}")
 
     def send_error_notification(self, error_message):
-        """Send error notification"""
-        self.send_message(f"❌ Error: {error_message}")
+        """Send an error alert."""
+        self.send_message(f"ERROR:\n{error_message}")
 
     def notify_trade_action(self, action, details):
-        message = f"Trade Action: {action}\nDetails: {details}"
-        self.send_message(message)
+        """Send a trade action notification."""
+        self.send_message(f"Trade Action: {action}\nDetails: {details}")
 
     def notify_error(self, error_message):
-        message = f"Error Notification: {error_message}"
-        self.send_message(message)
+        """Send an error notification."""
+        self.send_message(f"Error: {error_message}")
 
     def notify_system_status(self, status_message):
-        message = f"System Status: {status_message}"
-        self.send_message(message)
+        """Send a system status update."""
+        self.send_message(f"System Status: {status_message}")

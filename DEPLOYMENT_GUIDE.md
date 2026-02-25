@@ -8,7 +8,11 @@
 - Node.js 16+
 - 4GB+ RAM
 - Stable internet connection
-
+1. Go to WSL terminal and cd kalshi-trading-bot
+2. type code . and run to open vs code
+3. open new vs code terminal. Should see WSL: Ubuntu in bottom left corner to confirm it is working with Linux
+4. in the vs code terminal, cd kalshi-trading-bot again to get out of the container folder it creater for the WSL package. the real one is within it
+5. pip install -r requirements.txt
 ### 1. System Setup
 ```bash
 # Update system
